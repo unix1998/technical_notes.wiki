@@ -13,6 +13,8 @@ spec:
   type: ClusterIP  # Internal cluster access by default
 ########### end of Service Yaml ##############
 
+
+
 ############  route YAML file##############################
 apiVersion: route.openshift.io/v1
 kind: Route
@@ -25,4 +27,5 @@ spec:
   to:
     kind: Service
     name: nginx-service  # Points to your internal service
+
 ############## end of Route yaml#### 
