@@ -52,3 +52,102 @@ lsscsi
 **In Conclusion:**
 
 Linux offers a combination of tools like `lsfacts`, `sg_inq`, `fcscan`, `fcinfo`, and `lsscsi` to scan and manage FC storage. While it doesn't have a single unified command like Solaris's luxadm, these tools provide comprehensive functionality for discovering, querying, and monitoring your FC storage infrastructure on Linux systems.
+
+
+
+and
+
+in Linux, there are several commands and tools that you can use to scan for new Fibre Channel (FC) storage devices. These tools asimilar to how `luxadm` works in Solaris.
+
+Here are some of the commonly used tools and commands for scanning FC storage in Linux:
+
+### 1. `rescan-scsi-bus.sh`
+
+The `rescan-scsi-bus.sh` script is part of the `sg3_utils` package, which provides utilities for working with SCSI devices.
+
+- **Install the sg3_utils package**:
+  ```sh
+  sudo yum install sg3_utils      # For RHEL/CentOS
+  sudo apt-get install sg3-utils  # For Debian/Ubuntu
+  ```
+
+- **Run the rescan-scsi-bus.sh script**:
+  ```sh
+  sudo rescan-scsi-bus.sh
+  ```
+
+### 2. Manual SCSI Host Rescan
+
+You can manually trigger a rescan of SCSI hosts by echoing the `- - -` string to the `scan` file for each host. This method is useful when you know the host number(s).
+
+- **List SCSI hosts**:
+  ```sh
+  ls /sys/class/scsi_host/
+  ```
+
+- **Rescan each SCSI host**:
+  ```sh
+  for host in /sys/class/scsi_host/host*; do
+      echo "- - -" | sudo tee $host/scan
+  done
+  ```
+
+### 3. `sg_scan`
+
+The `sg_scan` command, also part of the `sg3_utils` package, scans for and lists SCSI devices.
+
+- **Scan for SCSI devices**:
+  ```sh
+  sudo sg_scan -i
+  ```
+
+### 4. `lsscsi`
+
+The `lsscsi` command provides a detailed list of SCSI devices.
+
+- **Install the lsscsi package**:
+  ```sh
+  sudo yum install lsscsi      # For RHEL/CentOS
+  sudo apt-get install lsscsi  # For Debian/Ubuntu
+  ```
+
+- **List SCSI devices**:
+  ```sh
+  sudo lsscsi
+  ```
+
+### 5. `multipath` (for environments using multipath)
+
+If you are using device-mapper multipathing, you might need to refresh the multipath configuration.
+
+- **Reload multipath configuration**:
+  ```sh
+  sudo multipath -r
+  ```
+
+### Example of Full Procedure
+
+Here is a complete example procedure to scan for new FC storage devices on a Linux system:
+
+1. **Install necessary packages**:
+   ```sh
+   sudo yum install sg3_utils lsscsi device-mapper-multipath  # For RHEL/CentOS
+   sudo apt-get install sg3-utils lsscsi multipath-tools      # For Debian/Ubuntu
+   ```
+
+2. **Run the rescan-scsi-bus.sh script**:
+   ```sh
+   sudo rescan-scsi-bus.sh
+   ```
+
+3. **Check for new devices with lsscsi**:
+   ```sh
+   sudo lsscsi
+   ```
+
+4. **If using multipath, reload multipath configuration**:
+   ```sh
+   sudo multipath -r
+   ```
+
+By following these steps, you can effectively scan for and recognize new FC storage devices on your Linux system.
