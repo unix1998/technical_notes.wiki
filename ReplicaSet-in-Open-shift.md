@@ -64,5 +64,6 @@ oc apply -f deployment.yaml
 - Use **StatefulSets** for stateful applications where each Pod needs to maintain its identity and persistent storage.
 - Use **DeploymentConfigs** if you need OpenShift-specific features not provided by Deployments.
 - Use **ReplicaSets** indirectly via Deployments or DeploymentConfigs rather than directly managing them.
+- we don't need need to manually create a ReplicaSet YAML file when using Deployments. The Deployment controller handles the creation and management of ReplicaSets automatically. You define the desired state in the Deployment YAML, and Kubernetes takes care of creating and managing the necessary ReplicaSets and Pods to achieve that state. This abstraction simplifies the management of application deployments and updates in Kubernetes.
 
 This approach ensures you leverage the full capabilities of Kubernetes/OpenShift for managing application lifecycle and scaling efficiently.
