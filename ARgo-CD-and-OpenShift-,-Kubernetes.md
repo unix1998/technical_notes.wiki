@@ -61,3 +61,84 @@
 - Your application is redeployed with the new configuration.
 
 This setup ensures a continuous delivery pipeline where your application is always up-to-date with the latest changes in your GitHub repository.
+
+
+
+####################################################################################################################################
+
+each application managed by Argo CD should have a corresponding YAML manifest file of kind `Application` with a unique name. This file specifies the configuration of the application, including its source repository, the target cluster, and the synchronization policy. You can create and manage these YAML files using the Argo CD UI or the Argo CD command-line interface (CLI).
+
+Here's how you can use the Argo CD command-line interface (CLI) to create an application:
+
+### Prerequisites:
+- Make sure you have the Argo CD CLI (`argocd`) installed. You can download it from the [official GitHub releases page](https://github.com/argoproj/argo-cd/releases).
+- Connect your Argo CD CLI to your Argo CD server. You can do this using the `argocd login` command.
+
+### Steps to Create an Application Using Argo CD CLI:
+
+1. **Define your Application manifest file**:
+   
+   Save the following YAML content to a file named `my-java-app.yaml`:
+
+    ```yaml
+    apiVersion: argoproj.io/v1alpha1
+    kind: Application
+    metadata:
+      name: my-java-app
+      namespace: argocd
+    spec:
+      project: default
+      source:
+        repoURL: 'https://github.com/my-org/my-java-app-repo'
+        targetRevision: HEAD
+        path: 'k8s-manifests'
+      destination:
+        server: 'https://kubernetes.default.svc'
+        namespace: my-app-namespace
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+    ```
+
+   Customize the fields according to your application's details. For example, replace `my-java-app` with your application's name, and adjust the repository URL, target revision, path, and destination namespace as needed.
+
+2. **Create the Application**:
+
+   Use the `argocd` CLI to create the application by running the following command:
+
+    ```bash
+    argocd app create -f my-java-app.yaml
+    ```
+
+   This command will create the application defined in the `my-java-app.yaml` file.
+
+3. **Verify the Application**:
+
+   You can verify that the application has been created by listing all applications:
+
+    ```bash
+    argocd app list
+    ```
+
+   You should see your application (`my-java-app`) listed among the applications managed by Argo CD.
+
+### Updating an Application Using Argo CD CLI:
+
+If you need to update the configuration of an existing application, you can modify the corresponding YAML manifest file and then use the Argo CD CLI to apply the changes:
+
+1. **Update the Application manifest file**:
+   
+   Modify the `my-java-app.yaml` file according to the changes you want to make.
+
+2. **Apply the Changes**:
+
+   Use the `argocd` CLI to apply the changes to the application:
+
+    ```bash
+    argocd app create -f my-java-app.yaml --force
+    ```
+
+   The `--force` flag will force the application to be created or updated.
+
+This approach allows you to manage Argo CD applications using the command-line interface, providing flexibility and automation in the application lifecycle management process.
