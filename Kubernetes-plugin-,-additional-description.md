@@ -85,3 +85,99 @@ podTemplate(label: 'mypod', containers: [
 ### Conclusion
 
 The Kubernetes plugin for Jenkins is versatile and can be used across various managed Kubernetes services such as OpenShift, Amazon EKS, and Azure AKS. By configuring this plugin, you can leverage the scalability and flexibility of Kubernetes to manage Jenkins agents dynamically, optimizing resource usage and improving CI/CD pipeline efficiency.
+
+
+
+
+##### without Kubernetes jenkin plugin example ############################################3
+Yes, you can use `helm install` or `oc apply -f` commands within a Jenkins pipeline to deploy applications to a Kubernetes or OpenShift cluster without the need for the Kubernetes plugin for Jenkins. Here’s how you can do it:
+
+### Using `helm install` in Jenkins Pipeline
+
+Helm is a package manager for Kubernetes that helps you manage Kubernetes applications. You can use Helm commands in your Jenkins pipeline to deploy your application.
+
+#### Example Jenkins Pipeline with Helm
+
+```groovy
+pipeline {
+    agent any
+    environment {
+        KUBECONFIG = credentials('kubeconfig-id') // Assuming you have the kubeconfig stored in Jenkins credentials
+    }
+    stages {
+        stage('Build') {
+            steps {
+                sh 'mvn clean package' // Example for a Maven build
+            }
+        }
+        stage('Deploy') {
+            steps {
+                withCredentials([file(credentialsId: 'kubeconfig-id', variable: 'KUBECONFIG')]) {
+                    sh 'helm repo update'
+                    sh 'helm install myapp ./mychart --namespace mynamespace'
+                }
+            }
+        }
+    }
+}
+```
+
+### Using `oc apply` in Jenkins Pipeline
+
+OpenShift’s `oc` command can be used to interact with the OpenShift cluster and deploy applications using YAML configuration files.
+
+#### Example Jenkins Pipeline with `oc apply`
+
+```groovy
+pipeline {
+    agent any
+    environment {
+        KUBECONFIG = credentials('kubeconfig-id') // Assuming you have the kubeconfig stored in Jenkins credentials
+    }
+    stages {
+        stage('Build') {
+            steps {
+                sh 'mvn clean package' // Example for a Maven build
+            }
+        }
+        stage('Deploy') {
+            steps {
+                withCredentials([file(credentialsId: 'kubeconfig-id', variable: 'KUBECONFIG')]) {
+                    sh 'oc apply -f deployment.yaml'
+                    sh 'oc apply -f service.yaml'
+                    sh 'oc apply -f route.yaml'
+                }
+            }
+        }
+    }
+}
+```
+
+### Detailed Steps
+
+#### 1. Configuring Jenkins with Kubernetes/OpenShift Access
+
+- **Credentials**: Ensure Jenkins has the necessary credentials to access the Kubernetes/OpenShift cluster. This could be a kubeconfig file stored in Jenkins credentials.
+- **Install CLI Tools**: Make sure the Jenkins agents have `kubectl`, `helm`, or `oc` installed.
+
+#### 2. Jenkinsfile for Helm Deployment
+
+- **KUBECONFIG Environment Variable**: Use the Jenkins credentials to set the `KUBECONFIG` environment variable so that the commands can authenticate with the cluster.
+- **Build Stage**: Include a stage for building your application (e.g., using Maven or Gradle).
+- **Deploy Stage**: Use `sh` steps to run the `helm install` command for deploying your Helm chart.
+
+#### 3. Jenkinsfile for `oc apply` Deployment
+
+- **KUBECONFIG Environment Variable**: Same as above, use the Jenkins credentials to set the `KUBECONFIG` environment variable.
+- **Build Stage**: Include a stage for building your application.
+- **Deploy Stage**: Use `sh` steps to run `oc apply` commands to deploy your application using the provided YAML files.
+
+### Benefits of This Approach
+
+- **Simplicity**: You don’t need to install and configure the Kubernetes plugin for Jenkins.
+- **Flexibility**: You can use any commands that you normally use in your terminal directly in the Jenkins pipeline.
+- **Control**: You have full control over the deployment process and can customize it as needed.
+
+### Conclusion
+
+Using `helm install` or `oc apply -f` commands in Jenkins pipelines provides a straightforward and flexible method to deploy applications to Kubernetes or OpenShift clusters without relying on the Kubernetes plugin for Jenkins. This approach leverages the native CLI tools for deployment, making it easy to integrate with your existing CI/CD pipelines. 
