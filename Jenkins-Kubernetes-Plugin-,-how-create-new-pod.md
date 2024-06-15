@@ -21,7 +21,7 @@ podTemplate(containers: [
 
     node(POD_LABEL) {
         stage('Get a Maven project') {
-            git 'https://github.com/jenkinsci/kubernetes-plugin.git'
+            git url: 'https://github.com/your-org/your-maven-project.git'
             container('maven') {
                 stage('Build a Maven project') {
                     sh 'mvn -B clean install'
@@ -30,7 +30,7 @@ podTemplate(containers: [
         }
 
         stage('Get a Golang project') {
-            git url: 'https://github.com/hashicorp/terraform.git'
+            git url: 'https://github.com/your-org/your-golang-project.git'
             container('golang') {
                 stage('Build a Go project') {
                     sh """
