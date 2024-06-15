@@ -90,7 +90,7 @@ The Kubernetes plugin for Jenkins is versatile and can be used across various ma
 
 
 ##### without Kubernetes jenkin plugin example ############################################3
-Yes, you can use `helm install` or `oc apply -f` commands within a Jenkins pipeline to deploy applications to a Kubernetes or OpenShift cluster without the need for the Kubernetes plugin for Jenkins. Here’s how you can do it:
+we can use `helm install` or `oc apply -f` commands within a Jenkins pipeline to deploy applications to a Kubernetes or OpenShift cluster without the need for the Kubernetes plugin for Jenkins. Here’s how you can do it:
 
 ### Using `helm install` in Jenkins Pipeline
 
