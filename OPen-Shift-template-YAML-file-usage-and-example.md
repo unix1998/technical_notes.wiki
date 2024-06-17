@@ -78,3 +78,13 @@ OpenShift Templates are highly flexible and can be used to define any combinatio
 ### Summary
 
 In summary, OpenShift Template resource YAML can be used to create a wide variety of resource kinds by defining parameters and substituting their values within the template. It is not limited to specific resource types, providing a powerful tool for managing complex deployments.
+
+
+
+we  can think of the Template section as an "instruction mode content" that guides the processing of the template but is not included in the final processed YAML. This final YAML only contains the actual Kubernetes or OpenShift resources with the specified parameters substituted.
+
+To summarize again:
+
+Template YAML: Contains the template with parameters and resource definitions (like Deployment, Service, Route).
+Processing the Template: oc process substitutes the parameters and outputs the resources defined in the objects section without including the Template itself.
+Applying the Resources: oc apply takes the processed YAML and creates the resources in the OpenShift cluster.
