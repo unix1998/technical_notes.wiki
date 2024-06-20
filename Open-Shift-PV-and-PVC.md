@@ -38,3 +38,22 @@ Think of PVs as different types of apartments (studios, one-bedrooms, etc.) in a
 * PVs represent the storage resources available.
 * PVCs represent the storage requests from applications.
 * This decoupled approach provides flexibility, simplifies management, and promotes resource control for storage within your OpenShift environment.
+
+
+################################################
+In OpenShift, Persistent Volumes (PVs) and Persistent Volume Claims (PVCs) have distinct roles and different levels of access and management requirements.
+
+1. **Persistent Volumes (PVs):**
+   - **Administration**: PVs are managed by cluster administrators. This is because PVs are cluster-wide resources that need to be configured with specific storage backend details, such as NFS, iSCSI, or cloud storage options.
+   - **Role**: Only users with the Cluster Admin role or equivalent permissions can create, manage, and delete PVs. This is to ensure that storage resources are properly configured and allocated without compromising the integrity and availability of the storage infrastructure.
+
+2. **Persistent Volume Claims (PVCs):**
+   - **Usage**: PVCs are used by individual users to request storage resources. When a PVC is created, it binds to an appropriate PV based on the storage class, capacity, and access modes defined.
+   - **Role**: Regular users, including developers, can create, manage, and delete PVCs within their own namespaces. This allows users to request and utilize storage resources without needing cluster-wide permissions.
+   - **Function**: PVCs abstract the underlying storage details from the users, allowing them to focus on their applications and workloads.
+
+### Summary
+- **PVs** can only be managed by users with the **Cluster Admin role**.
+- **PVCs** can be created and managed by **regular users** within their respective namespaces.
+
+This separation of roles ensures that storage resources are managed securely and efficiently, with cluster administrators handling the provisioning and configuration of storage infrastructure while users can easily request and use the storage they need for their applications.
