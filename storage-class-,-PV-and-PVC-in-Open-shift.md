@@ -144,3 +144,67 @@ When the PVC is created, the following steps occur:
 - **Dynamic Provisioning**: The cluster dynamically provisions a new 10Gi EBS volume based on the Storage Class parameters and binds it to the PVC.
 
 The Storage Class `fast-storage` does not directly "find" 10Gi of storage from a pre-existing PV. Instead, it triggers the creation of a new PV with the specified size and properties using the AWS EBS provisioner. This new PV is then used to fulfill the PVC's storage request.
+
+
+#########################################################################
+
+ When you specify `storageclass.kubernetes.io/is-default-class: "true"` in a StorageClass manifest file, it marks that particular StorageClass as the default StorageClass for the cluster. Here’s how it affects PVC creation:
+
+### Default StorageClass Behavior
+
+1. **Default StorageClass Defined**:
+   - If you set `storageclass.kubernetes.io/is-default-class: "true"` for a StorageClass, it means that any PVC created without explicitly specifying a `storageClassName` will automatically use this default StorageClass.
+
+2. **PVC Creation Without `storageClassName`**:
+   - When you create a PVC without specifying a `storageClassName`, Kubernetes/OpenShift will automatically assign it to the default StorageClass that is marked as `is-default-class: "true"`.
+
+### Example Scenario
+
+Assume you have the following setup:
+
+#### StorageClass Manifest (`fast-storage.yaml`):
+
+```yaml
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: fast-storage
+  annotations:
+    storageclass.kubernetes.io/is-default-class: "true"
+provisioner: kubernetes.io/aws-ebs
+parameters:
+  type: gp2
+  fsType: ext4
+```
+
+#### PVC Manifest (`my-pvc.yaml`):
+
+```yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: my-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi
+```
+
+In this example:
+- The `fast-storage` StorageClass is marked as the default StorageClass (`is-default-class: "true"`).
+- The `my-pvc` PVC does not specify a `storageClassName`.
+
+### Behavior:
+
+- When you create the `my-pvc` PVC using `kubectl apply -f my-pvc.yaml`, Kubernetes/OpenShift will automatically associate this PVC with the `fast-storage` StorageClass because it is marked as the default.
+- The PVC `my-pvc` will request and provision 10Gi of storage using the parameters defined in the `fast-storage` StorageClass (`kubernetes.io/aws-ebs` provisioner, `gp2` type, `ext4` filesystem).
+
+### Summary:
+
+- Setting `storageclass.kubernetes.io/is-default-class: "true"` in a StorageClass makes it the default choice for PVCs that do not specify a `storageClassName`.
+- PVCs without a specified `storageClassName` will automatically use the default StorageClass.
+- This simplifies PVC manifests by eliminating the need to specify `storageClassName` explicitly when you intend to use the default StorageClass.
+
+By leveraging default StorageClasses, administrators can streamline PVC management, ensuring that applications can obtain storage resources conveniently without additional configuration overhead.
